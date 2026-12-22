@@ -1,7 +1,8 @@
 import type { DureesDeVie } from "@nos-retraites/engine";
 import { type ReactNode, useEffect, useState } from "react";
-import { decimal, entier, euros } from "../format";
+import { decimal, entier, euros, personnes } from "../format";
 import { useScenario } from "../scenario";
+import { Icon } from "./Icons";
 import { Info } from "./Info";
 
 const NIVEAUX = ["Très basses", "Basses", "Moyennes", "Hautes", "Très hautes"];
@@ -14,6 +15,12 @@ const SEXES = [
 const ECHELLE = 32;
 
 type Groupe = DureesDeVie["tous"][number];
+
+/** « 1,2 millions de personnes » ou « 640 000 personnes », arrondi à la dizaine de milliers. */
+const combien = (n: number) =>
+	n >= 1e6
+		? `${n < 1.95e6 ? personnes(n).replace("millions", "million") : personnes(n)} de personnes`
+		: `${entier(Math.round(n / 1e4) * 1e4)} personnes`;
 
 /**
  * Cent personnes en cent carrés : celles qui meurent avant leur départ, celles que le scénario
@@ -199,7 +206,11 @@ export function DureesDeRetraite() {
 							Moyennes sur tous, y compris ceux qui meurent avant leur départ.
 						</li>
 						<li>
-							Salariés du privé. Cinq groupes de même taille, classés par
+							Nombre de personnes : celles nées dans les trois années avant ou
+							après, en vie aujourd'hui, pour la part qui relève du privé.
+						</li>
+						<li>
+							Salariés du privé. Cinq groupes de carrières simulées, classés par
 							pension parmi les personnes du même sexe ; montant moyen avec la
 							loi actuelle, en euros de 2026.
 						</li>
@@ -215,6 +226,10 @@ export function DureesDeRetraite() {
 								<strong>{NIVEAUX[i]}</strong>
 								<small className="num">
 									{euros(Math.round(r.pensionMoyenne / 10) * 10)} par mois
+								</small>
+								<small className="num duree-monde">
+									<Icon name="population" size={14} />
+									{combien(r.personnes)}
 								</small>
 							</div>
 							<Cent

@@ -35,6 +35,12 @@
 	color: var(--muted);
 	font-size: 13px;
 }
+/* Les personnes réelles que le groupe représente. */
+.duree-tete .duree-monde {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
 .duree-barre {
 	display: grid;
 	grid-template-columns: 96px minmax(0, 1fr);

@@ -109,6 +109,11 @@ export interface DureeDeVie {
 	pensionMoyenne: number;
 	/** Individus simulés du groupe : une moyenne sur trop peu d'individus ne vaut rien. */
 	individus: number;
+	/**
+	 * Personnes réelles que le groupe représente : celles de son âge et de son sexe en vie l'année
+	 * de la première pyramide, pour la part qui relève du champ.
+	 */
+	personnes: number;
 }
 
 /** Durées de vie par cinquième de pension, pour tous puis par sexe. */
@@ -138,8 +143,12 @@ export function dureesDeVie(
 			courte: 0,
 			pension: 0,
 			individus: 0,
+			personnes: 0,
 		}));
 	const sommes = { tous: vide(), femmes: vide(), hommes: vide() };
+	// « Aujourd'hui » : la première année des pyramides, celle de la population observée.
+	const aujourdhui = Math.min(...Object.keys(options.pyramides).map(Number));
+	const pyramide = options.pyramides[aujourdhui];
 	for (let k = 0; k < population.length; k++) {
 		const individu = population[k] as Individu;
 		const c = individu.carriere;
@@ -162,6 +171,9 @@ export function dureesDeVie(
 		]) {
 			if (!groupe) continue;
 			groupe.individus++;
+			const vivants = c.sexe === "F" ? pyramide?.femmes : pyramide?.hommes;
+			groupe.personnes +=
+				(vivants?.[aujourdhui - c.anneeNaissance] ?? 0) * w * STRATES;
 			for (let s = 0; s < STRATES; s++) {
 				const deces = vies.deces[k * STRATES + s] as number;
 				const perte = vies.perteAutonomie[k * STRATES + s] as number;
@@ -188,6 +200,7 @@ export function dureesDeVie(
 				retraiteCourte: g.courte / w,
 				pensionMoyenne: g.pension / w,
 				individus: g.individus,
+				personnes: g.personnes,
 			};
 		});
 	return {
