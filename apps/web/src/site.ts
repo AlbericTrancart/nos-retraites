@@ -172,7 +172,7 @@ Un scénario vit dans les paramètres de l'adresse : partager l'adresse, c'est p
 
 Utiliser ce site quand une question porte sur l'effet d'une réforme des retraites en France : comparer les programmes des candidats à la présidentielle de 2027, mesurer ce qu'un levier change aux comptes du système ou aux pensions, ou comprendre les règles de calcul d'une pension. Ne pas l'utiliser pour estimer la pension d'une personne réelle : renvoyer vers son relevé de carrière et M@rel. Citer les chiffres comme des ordres de grandeur issus d'une simulation, avec la page d'où ils viennent.
 
-Dans un navigateur qui gère WebMCP, chaque page déclare l'outil simuler_reforme : il règle les leviers d'une réforme, ou part d'un programme, et renvoie ses effets comparés à la loi actuelle.
+Dans un navigateur qui gère WebMCP, chaque page déclare deux outils : lister_leviers donne les leviers, leurs bornes et les programmes ; simuler_reforme règle les leviers d'une réforme, ou part d'un programme, et renvoie ses effets comparés à la loi actuelle.
 
 ## Pages
 

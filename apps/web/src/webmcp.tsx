@@ -1,16 +1,20 @@
 /**
- * Un outil WebMCP : l'agent du visiteur, dans son navigateur, règle les leviers et reçoit les
- * résultats du moteur. Rien ne quitte le navigateur par le site : l'outil lit et règle la page
- * ouverte, comme le ferait le visiteur. Sans navigateur qui gère WebMCP, ce module ne fait rien.
+ * Deux outils WebMCP : l'agent du visiteur, dans son navigateur, lit la liste des leviers, les règle
+ * et reçoit les résultats du moteur. Rien ne quitte le navigateur par le site : les outils lisent et
+ * règlent la page ouverte, comme le ferait le visiteur. Sans navigateur qui gère WebMCP, ce module
+ * ne fait rien.
  *
- * La norme est un brouillon et les navigateurs divergent : le point d'entrée et la forme de l'outil
- * diffèrent entre le texte du W3C (`window.toolManager`, propriétés sous `naturalLanguageProperties`)
- * et Chrome (`document.modelContext`, propriétés à plat). L'outil se déclare dans la forme de celui des
- * deux que le navigateur offre.
+ * La norme est un brouillon. La forme suivie est celle que Chrome livre (`document.modelContext`,
+ * propriétés à plat) ; celle du texte du W3C (`window.toolManager`) n'a pas de navigateur.
+ *
+ * Les déclarations sont écrites en clair dans l'appel, sans rien de calculé : un lecteur du code
+ * servi, humain ou robot, y lit le nom, la description et les entrées de chaque outil. Les leviers,
+ * eux, ne sont pas recopiés dans le schéma : `lister_leviers` les donne depuis `leviers.ts`.
  */
 import { useEffect } from "react";
 import { ANNEE_DEFAUT, ANNEES, lireAnnee } from "./annee";
 import {
+	GROUPES,
 	LEVIER,
 	LEVIERS,
 	type LevierId,
@@ -22,56 +26,40 @@ import { useScenario } from "./scenario";
 import { attribution, programmeDe, SCENARIOS } from "./scenarios";
 import type { ResultatLeger } from "./worker/protocole";
 
-const DESCRIPTION = `Simule une réforme des retraites en France avec nos-retraites.app et renvoie ses effets, comparés à la loi actuelle la même année : solde du système tous régimes, dépenses, ressources, âge moyen de départ, pensions. La réforme s'applique à partir de 2028, à ceux qui ne sont pas encore partis. La page affiche le scénario demandé, et le résultat donne une adresse qui le rouvre. Ce sont des ordres de grandeur issus d'une simulation, pas une prévision : les écarts avec la loi actuelle sont plus fiables que les montants. L'outil ne recommande aucune réforme et n'estime pas la pension d'une personne réelle.`;
-
-/** Les leviers tels que le schéma les décrit : bornes, sens de la valeur, droit en vigueur. */
-const reglagesSchema = {
-	type: "object",
-	description:
-		"Les leviers à déplacer, par identifiant. Un levier absent garde la loi actuelle. Un objet vide simule la loi actuelle.",
-	additionalProperties: false,
-	properties: Object.fromEntries(
-		LEVIERS.map((l) => [
-			l.id,
-			{
-				type: "number",
-				minimum: l.min,
-				maximum: l.max,
-				multipleOf: l.pas,
-				description: `${l.label}. ${l.aide} Loi actuelle : ${
-					l.defaut === null
-						? "selon la génération"
-						: `${l.defaut} (${l.affiche(l.defaut)})`
-				}. Échelle : ${l.min} veut dire « ${l.affiche(l.min)} », ${l.max} veut dire « ${l.affiche(l.max)} ».`,
+/** Ce qu'un agent doit savoir pour régler une réforme : chaque levier, ses bornes et le sens de sa valeur. */
+function catalogue(groupe?: string) {
+	return {
+		leviers: LEVIERS.filter((l) => !groupe || l.groupe === groupe).map((l) => ({
+			id: l.id,
+			groupe: l.groupe,
+			label: l.label,
+			effet: l.aide,
+			min: l.min,
+			max: l.max,
+			pas: l.pas,
+			loiActuelle:
+				l.defaut === null
+					? "selon la génération"
+					: { valeur: l.defaut, enClair: l.affiche(l.defaut) },
+			echelle: {
+				[l.min]: l.affiche(l.min),
+				[l.max]: l.affiche(l.max),
 			},
-		]),
-	),
-};
-
-const inputSchema = {
-	type: "object",
-	additionalProperties: false,
-	properties: {
-		reglages: reglagesSchema,
-		programme: {
-			type: "string",
-			enum: SCENARIOS.map((s) => s.id),
-			description: `Point de départ facultatif : un programme de 2027 ou une piste du débat, que « reglages » vient ensuite modifier. ${SCENARIOS.map(
-				(s) => {
-					const p = programmeDe(s.id);
-					return `${s.id} : ${s.titre}${p ? ` (${attribution(p)})` : ""}`;
-				},
-			).join(" ; ")}.`,
-		},
-		annee: {
-			type: "integer",
-			enum: [...ANNEES],
-			description: `Année regardée. Par défaut ${ANNEE_DEFAUT}.`,
-		},
-	},
-};
-
-const outputSchema = { type: "object" };
+		})),
+		groupes: GROUPES.map((g) => ({ id: g.id, label: g.label })),
+		programmes: SCENARIOS.map((s) => {
+			const p = programmeDe(s.id);
+			return {
+				id: s.id,
+				titre: s.titre,
+				texte: s.texte,
+				...(p ? { candidats: attribution(p) } : {}),
+			};
+		}),
+		annees: [...ANNEES],
+		anneeParDefaut: ANNEE_DEFAUT,
+	};
+}
 
 interface Input {
 	reglages?: Record<string, unknown>;
@@ -166,12 +154,9 @@ declare global {
 	interface Document {
 		modelContext?: { registerTool?: Register };
 	}
-	interface Window {
-		toolManager?: { registerTool?: Register };
-	}
 }
 
-/** Déclare l'outil tant que la page est ouverte. N'affiche rien. */
+/** Déclare les outils tant que la page est ouverte. N'affiche rien. */
 export function AgentTools() {
 	const { remplacer, setAnnee, demander } = useScenario();
 	useEffect(() => {
@@ -207,36 +192,65 @@ export function AgentTools() {
 			);
 		};
 		const options = { signal: fin.signal };
-		// Les deux appels sont écrits en entier, nom compris : c'est ainsi qu'un lecteur du code servi,
-		// humain ou robot, reconnaît une déclaration WebMCP.
 		try {
-			let registered: unknown;
-			if (document.modelContext?.registerTool)
-				registered = document.modelContext.registerTool(
+			const context = document.modelContext;
+			if (!context?.registerTool) return;
+			const registered = [
+				context.registerTool(
 					{
-						name: "simuler_reforme",
-						description: DESCRIPTION,
-						inputSchema,
-						outputSchema,
-						execute,
+						name: "lister_leviers",
+						description:
+							"Liste les leviers d'une réforme des retraites en France que nos-retraites.app sait simuler : identifiant, effet, bornes, valeur de la loi actuelle et sens de l'échelle. Donne aussi les programmes de la présidentielle de 2027 et les autres pistes du débat qui peuvent servir de point de départ, et les années que l'on peut regarder. À appeler avant simuler_reforme.",
+						inputSchema: {
+							type: "object",
+							properties: {
+								groupe: {
+									type: "string",
+									description:
+										"Facultatif : ne lister que les leviers de ce groupe, par son identifiant (par exemple age, calcul, financement).",
+								},
+							},
+						},
+						annotations: { readOnlyHint: true },
+						execute: async (input: { groupe?: string } = {}) =>
+							catalogue(input.groupe),
 					},
 					options,
-				);
-			else if (window.toolManager?.registerTool)
-				registered = window.toolManager.registerTool(
+				),
+				context.registerTool(
 					{
 						name: "simuler_reforme",
-						naturalLanguageProperties: {
-							description: DESCRIPTION,
-							inputSchema,
-							outputSchema,
+						description:
+							"Simule une réforme des retraites en France avec nos-retraites.app et renvoie ses effets, comparés à la loi actuelle la même année : solde du système tous régimes, dépenses, ressources, âge moyen de départ, pensions. La réforme s'applique à partir de 2028, à ceux qui ne sont pas encore partis. La page affiche le scénario demandé, et le résultat donne une adresse qui le rouvre. Ce sont des ordres de grandeur issus d'une simulation, pas une prévision : les écarts avec la loi actuelle sont plus fiables que les montants. L'outil ne recommande aucune réforme et n'estime pas la pension d'une personne réelle.",
+						inputSchema: {
+							type: "object",
+							properties: {
+								reglages: {
+									type: "object",
+									description:
+										"Les leviers à déplacer : identifiant du levier, puis sa valeur. Identifiants, bornes et échelles : voir lister_leviers. Un levier absent garde la loi actuelle ; un objet vide simule la loi actuelle. Une valeur hors bornes ou un levier inconnu est ignoré et signalé dans le résultat.",
+									additionalProperties: { type: "number" },
+								},
+								programme: {
+									type: "string",
+									description:
+										"Facultatif : identifiant d'un programme de 2027 ou d'une piste du débat qui sert de point de départ, que les réglages viennent ensuite modifier. Identifiants : voir lister_leviers.",
+								},
+								annee: {
+									type: "integer",
+									description:
+										"Facultatif : année regardée, parmi celles que donne lister_leviers.",
+								},
+							},
+							required: ["reglages"],
 						},
 						execute,
 					},
 					options,
-				);
+				),
+			];
 			// Un refus du navigateur (cadre tiers, nom déjà pris) ne doit rien casser dans la page.
-			if (registered instanceof Promise) registered.catch(() => {});
+			for (const r of registered) if (r instanceof Promise) r.catch(() => {});
 		} catch {}
 		return () => fin.abort();
 	}, [remplacer, setAnnee, demander]);
