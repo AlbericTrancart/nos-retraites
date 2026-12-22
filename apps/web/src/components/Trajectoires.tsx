@@ -340,8 +340,8 @@ export function Trajectoires({
 				<div className="courbes deux">
 					<Courbe
 						{...communs}
-						titre="Ressources moins dépenses, chaque année"
-						aide="En milliards d'euros de 2026. Sous zéro, il manque de l'argent."
+						titre="Solde annuel"
+						aide="Ressources moins dépenses, en milliards d'euros de 2026."
 						reference={soldes(systeme.reference)}
 						courant={soldes(systeme.courant)}
 						couleur="var(--besoin)"
@@ -409,8 +409,8 @@ export function Trajectoires({
 			<div className="courbes">
 				<Courbe
 					{...communs}
-					titre="Cotisants pour un retraité"
-					aide="Moins il y en a, plus chaque cotisant porte de pensions."
+					titre="Ratio cotisants / retraités"
+					aide="Moins il y en a, plus un cotisant porte de pensions."
 					reference={serie(reference, (a) => a.cotisants / a.retraites)}
 					courant={serie(courant, (a) => a.cotisants / a.retraites)}
 					couleur="var(--cotisants)"
@@ -447,10 +447,9 @@ export function Trajectoires({
 				/>
 			</div>
 
-			<h3>Génération par génération</h3>
+			<h3>Par année de naissance</h3>
 			<p className="sub">
 				Ce que chaque génération peut attendre, selon son année de naissance.
-				Les plus jeunes partiront après 2060.
 			</p>
 			<div className="courbes deux">
 				<Courbe

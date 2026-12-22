@@ -35,6 +35,10 @@ const PATHS = {
 	),
 	emploi: <path d="M3 21V10l6 4v-4l6 4V5h6v16z" />,
 	fleche: <path d="M5 12h14M13 6l6 6-6 6" />,
+	lien: (
+		<path d="M10 13a5 5 0 0 0 7.540.540l3-3a5 5 0 0 0-7.070-7.070l-1.720 1.710M14 11a5 5 0 0 0-7.540-.540l-3 3a5 5 0 0 0 7.070 7.070l1.710-1.710" />
+	),
+	fait: <path d="M5 12.500l4.500 4.500L19 7.500" />,
 	carriere: <path d="M3 18h4v-5h4v-4h4V5h6M3 21h18" />,
 	tableau: (
 		<>

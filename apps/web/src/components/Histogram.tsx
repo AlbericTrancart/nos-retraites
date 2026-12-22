@@ -17,9 +17,9 @@ interface Props {
 	periode: string;
 }
 
-/** Position d'une bulle : centrée sur le point, sans sortir du graphique. */
-export const cadrer = (pourcent: number) =>
-	`clamp(84px, ${pourcent}%, calc(100% - 84px))`;
+/** Position d'une bulle : centrée sur le point, sans sortir du graphique. `demi` : la moitié de sa largeur, en pixels. */
+export const cadrer = (pourcent: number, demi = 84) =>
+	`clamp(${demi}px, ${pourcent}%, calc(100% - ${demi}px))`;
 
 const combien = (n: number) =>
 	n >= 1e6 ? personnes(n) : entier(Math.round(n / 1000) * 1000);

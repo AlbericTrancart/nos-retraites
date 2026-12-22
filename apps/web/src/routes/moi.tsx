@@ -92,10 +92,8 @@ function Moi() {
 			<div className="titre-page">
 				<h1>Et moi ?</h1>
 				<p className="sub">
-					Quatre informations suffisent pour retrouver, parmi les 40 000
-					carrières simulées, celles qui ressemblent à la vôtre, et voir ce que
-					chaque option leur fait. Ce que vous saisissez reste dans votre
-					navigateur.
+					L'impact de chaque réforme sur les carrières simulées qui ressemblent
+					à la vôtre, parmi 40 000. Vos saisies restent dans votre navigateur.
 				</p>
 			</div>
 

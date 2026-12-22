@@ -11,8 +11,6 @@ export function GainsPertes({ ecarts }: { ecarts: EcartDecile[] }) {
 			: 0,
 	);
 	const echelle = Math.max(2, ...pourcents.map(Math.abs));
-	const sorties =
-		ecarts.reduce((t, e) => t + e.partSortie, 0) / Math.max(1, ecarts.length);
 	const plat = pourcents.every((p) => Math.abs(p) < 0.05);
 	const [survol, setSurvol] = useState<number | null>(null);
 	const viser = (e: PointerEvent<HTMLDivElement>) => {
@@ -66,7 +64,8 @@ export function GainsPertes({ ecarts }: { ecarts: EcartDecile[] }) {
 					<div
 						className="bulle num"
 						style={{
-							left: cadrer(((survol + 0.5) / ecarts.length) * 100),
+							// Bulle large (240 px au plus) : elle ne doit pas dépasser de la carte.
+							left: cadrer(((survol + 0.5) / ecarts.length) * 100, 120),
 							top: 0,
 						}}
 					>
@@ -97,15 +96,21 @@ export function GainsPertes({ ecarts }: { ecarts: EcartDecile[] }) {
 				)}
 			</div>
 			<figcaption className="axis">
-				<span>Les 10 % de pensions les plus basses</span>
-				<span>Les 10 % les plus hautes</span>
+				<span>
+					Les 10 % de pensions
+					<br />
+					les plus basses
+				</span>
+				<span>
+					Les 10 % de pensions
+					<br />
+					les plus hautes
+				</span>
 			</figcaption>
 			<p className="gains-note">
 				{plat
 					? "Votre scénario ne change la pension d'aucun de ces retraités."
-					: "Écart de pension en %, pour les personnes qui sont retraitées dans les deux cas."}
-				{sorties > 0.001 &&
-					` ${(sorties * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} % d'entre eux ne seraient pas encore partis dans votre scénario.`}
+					: "Écart de pension en %"}
 			</p>
 		</figure>
 	);

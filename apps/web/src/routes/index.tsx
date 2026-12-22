@@ -30,20 +30,20 @@ const SUITES: {
 	{
 		to: "/decisions",
 		icone: "tableau",
-		titre: "Chaque mesure, une par une",
-		texte: "Ce que chacune déplace, et de combien.",
+		titre: "L'impact de chaque mesure",
+		texte: "Comparatif démographique et économique",
 	},
 	{
 		to: "/carrieres",
 		icone: "carriere",
-		titre: "Des vies, année par année",
-		texte: "Le calcul d'une pension, ligne à ligne.",
+		titre: "Les carrières simulées",
+		texte: "La population fictive qui réagit aux réformes",
 	},
 	{
 		to: "/modele",
 		icone: "modele",
 		titre: "Sous le capot",
-		texte: "Les règles, les sources, ce qui manque.",
+		texte: "Les règles, les sources, les limites",
 	},
 ];
 
@@ -131,7 +131,7 @@ function Home() {
 					alt="Dans un parc, un grand-père accompagne un enfant qui apprend à faire du vélo"
 				/>
 				<div className="hero-texte">
-					<h1>Retraites : que changerait chaque candidat de 2027 ?</h1>
+					<h1>Comment réformer les retraites ?</h1>
 					<p className="manque">
 						Si rien ne change, il manquera{" "}
 						<strong className="num">
@@ -151,10 +151,8 @@ function Home() {
 			</section>
 
 			<section id="programmes">
-				<h2>Ce qu'il manquerait en {REPERE}</h2>
-				<p className="sub">
-					Par an, pour tout le système de retraite. Ordre tiré au sort.
-				</p>
+				<h2>Les réformes des candidats à la présidentielle</h2>
+				<p className="sub">Ordre tiré au sort.</p>
 				<ol className="candidats">
 					<Ligne
 						nom="Loi actuelle"
@@ -181,11 +179,6 @@ function Home() {
 							})
 						: PROGRAMMES.map((s) => <li key={s.id} className="attente" />)}
 				</ol>
-				<p className="reserve">
-					Seules les mesures que le simulateur sait régler sont comptées : ce
-					n'est pas le chiffrage complet d'un programme. Touchez un candidat
-					pour voir ce qui est repris, ce qui ne l'est pas, et l'ajuster.
-				</p>
 				<p className="suite-lien">
 					<Link to="/scenarios" search={(s) => s}>
 						Tout comparer, avec {PISTES.length} autres pistes
@@ -202,14 +195,17 @@ function Home() {
 							? "Reprendre ma réforme"
 							: "Et vous, que feriez-vous ?"}
 					</strong>
-					<span>Réglez l'âge, les pensions, les cotisations.</span>
+					<span>
+						Créer votre propre réforme : Régler l'âge, les pensions, les
+						cotisations.
+					</span>
 					<Icon name="fleche" size={18} />
 				</Link>
 				<Link to="/moi" search={(s) => s} className="porte">
 					<Icon name="population" size={24} />
 					<strong>Et ma retraite ?</strong>
 					<span>
-						Votre âge de départ et votre pension, programme par programme.
+						Analyser l'impact de chaque réforme sur votre situation personnelle
 					</span>
 					<Icon name="fleche" size={18} />
 				</Link>
@@ -224,8 +220,8 @@ function Home() {
 				<div className="courbes">
 					<Courbe
 						anneeEffet={ANNEE_EFFET}
-						titre="Ressources moins dépenses de retraite, chaque année"
-						aide="En milliards d'euros de 2026, tous régimes. Sous zéro, il manque de l'argent."
+						titre="Solde annuel du système de retraite"
+						aide="Ressources moins dépenses, en milliards d'euros de 2026, tous régimes."
 						reference={trajectoire(LOI)}
 						courant={trajectoire(LOI)}
 						couleur="var(--besoin)"
@@ -258,7 +254,7 @@ function Home() {
 					carrières sont simulées, pas observées : fiez-vous aux écarts entre
 					scénarios plus qu'aux montants.{" "}
 					<Link to="/modele" search={(s) => s}>
-						Ce que le modèle sait faire
+						Les limites du modèle
 					</Link>
 				</p>
 			</aside>

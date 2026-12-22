@@ -19,7 +19,7 @@ export function Distributions({
 				<div className="body">
 					<h3 style={{ color: "var(--cotisants)" }}>
 						<Icon name="cotisant" size={26} />
-						Ceux qui cotisent
+						Distribution des cotisants
 					</h3>
 					<p className="unit">
 						Cotisation retraite par an, part salariale et patronale
@@ -50,7 +50,7 @@ export function Distributions({
 				<div className="body">
 					<h3 style={{ color: "var(--retraites-text)" }}>
 						<Icon name="retraite" size={26} />
-						Ceux qui perçoivent
+						Distribution des pensionnaires
 					</h3>
 					<p className="unit">
 						Pension brute par mois, base et complémentaire

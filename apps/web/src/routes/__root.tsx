@@ -6,7 +6,7 @@ import {
 	Scripts,
 	useLocation,
 } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ANNEE_DEFAUT, lireAnnee } from "../annee";
 import "@fontsource-variable/figtree";
 import "@fontsource-variable/fraunces";
@@ -28,11 +28,11 @@ export const Route = createRootRoute({
 		meta: [
 			{ charSet: "utf-8" },
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
-			{ title: "nos-retraites.app : qui cotise, qui perçoit" },
+			{ title: "Simulateur de réformes de retraite" },
 			{
 				name: "description",
 				content:
-					"Un simulateur citoyen et open source du système de retraite français. Changez une règle, regardez qui cotise et qui perçoit.",
+					"Un simulateur citoyen et open source du système de retraite français.",
 			},
 			{ name: "theme-color", content: "#FAF7F2" },
 		],
@@ -79,6 +79,60 @@ const PAGES: {
 	{ to: "/modele", label: "Modèle", icone: "modele" },
 ];
 
+/** Copie un texte, y compris là où le presse-papiers moderne manque (page servie sans HTTPS). */
+async function copier(texte: string) {
+	try {
+		await navigator.clipboard.writeText(texte);
+	} catch {
+		const zone = document.createElement("textarea");
+		zone.value = texte;
+		zone.style.position = "fixed";
+		zone.style.opacity = "0";
+		document.body.append(zone);
+		zone.select();
+		document.execCommand("copy");
+		zone.remove();
+	}
+}
+
+/** Copie l'adresse de la page avec le scénario en cours. */
+function CopierLien() {
+	const { reglages, annee } = useScenario();
+	const [copie, setCopie] = useState(false);
+	const copierLien = async () => {
+		// Reconstruite depuis le scénario : l'adresse affichée suit les réglages avec un léger retard.
+		const parametres = new URLSearchParams(
+			Object.entries(reglages).map(([k, v]) => [k, String(v)]),
+		);
+		if (annee !== ANNEE_DEFAUT) parametres.set("annee", String(annee));
+		const suite = parametres.size > 0 ? `?${parametres}` : "";
+		await copier(
+			`${window.location.origin}${window.location.pathname}${suite}`,
+		);
+		setCopie(true);
+		setTimeout(() => setCopie(false), 2000);
+	};
+	return (
+		<button
+			type="button"
+			className={copie ? "copier-lien copie" : "copier-lien"}
+			onClick={copierLien}
+			aria-label="Partager ma réforme"
+			data-bulle={copie ? "Lien copié" : "Partager"}
+		>
+			<Icon name={copie ? "fait" : "lien"} size={16} />
+			{/* Les deux libellés occupent la même case : le bouton ne change pas de largeur. */}
+			<span className="mots">
+				<span aria-hidden={copie}>Partager</span>
+				<span aria-hidden={!copie}>Lien copié</span>
+			</span>
+			<span className="sr" aria-live="polite">
+				{copie ? "Lien copié" : ""}
+			</span>
+		</button>
+	);
+}
+
 function Entete() {
 	const { modifies, remplacer } = useScenario();
 	// Sur téléphone la navigation défile : la page ouverte doit rester visible.
@@ -121,24 +175,21 @@ function Entete() {
 					</Link>
 				))}
 			</nav>
-			{modifies > 0 ? (
-				<button
-					type="button"
-					className="etat-scenario"
-					onClick={() => remplacer({})}
-					title="Revenir à la loi actuelle"
-				>
-					<Icon name="retour" size={16} />
-					<span className="num">
-						{modifies}
-						<span className="mots">
-							{modifies > 1 ? " réglages modifiés" : " réglage modifié"}
-						</span>
-					</span>
-				</button>
-			) : (
-				<div className="indep">Un projet citoyen</div>
-			)}
+			<div className="outils">
+				{modifies > 0 && (
+					<button
+						type="button"
+						className="etat-scenario"
+						onClick={() => remplacer({})}
+						data-bulle="Réinitialiser : revenir à la loi actuelle"
+						aria-label={`Revenir à la loi actuelle : ${modifies} ${modifies > 1 ? "réglages modifiés" : "réglage modifié"}`}
+					>
+						<Icon name="retour" size={16} />
+						<span className="num">{modifies}</span>
+					</button>
+				)}
+				<CopierLien />
+			</div>
 		</header>
 	);
 }
@@ -153,7 +204,7 @@ function Racine() {
 					Version de travail : les règles de calcul sont celles de la loi, la
 					population simulée reste approximative.{" "}
 					<Link to="/modele" search={(s) => s}>
-						Ce que le modèle sait faire
+						Vérifiez les limites du modèle
 					</Link>
 					. Ce site n'est pas un service public et ne remplace pas votre relevé
 					de carrière. Le code est libre :{" "}

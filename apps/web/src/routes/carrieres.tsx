@@ -138,11 +138,10 @@ function Carrieres() {
 	return (
 		<main className="wrap large">
 			<div className="titre-page">
-				<h1>Des vies, année par année</h1>
+				<h1>Les carrières simulées</h1>
 				<p className="sub">
-					Ces personnes n'existent pas : le modèle les a inventées, avec leurs
-					emplois, leurs enfants et leurs salaires. Ouvrez-en une pour suivre le
-					calcul de sa pension
+					Une population fictive, créée par le modèle : emplois, enfants,
+					salaires. Ouvrez une carrière pour voir le calcul de sa pension
 					{modifies > 0
 						? ", avec la loi actuelle puis avec votre scénario"
 						: ""}

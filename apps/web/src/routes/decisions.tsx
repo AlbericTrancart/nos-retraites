@@ -153,13 +153,11 @@ function Decisions() {
 	return (
 		<main className="wrap large">
 			<div className="titre-page">
-				<h1>Chaque décision, une par une</h1>
+				<h1>L'impact de chaque décision</h1>
 				<p className="sub">
-					Chaque ligne applique une seule décision à partir de 2028 et mesure ce
-					qui a bougé en {annee}, face à la loi actuelle la même année. Une
-					jauge vers la droite est une hausse, vers la gauche une baisse. Aucune
-					n'est « bonne » ou « mauvaise » en soi : tout dépend de ce qu'on
-					cherche.
+					Chaque ligne applique une seule décision à partir de 2028. Les écarts
+					sont mesurés en {annee}, par rapport à la loi actuelle. Jauge vers la
+					droite : hausse. Vers la gauche : baisse.
 				</p>
 				<ChoixAnnee />
 			</div>

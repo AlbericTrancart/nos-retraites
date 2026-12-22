@@ -135,7 +135,7 @@ function Scenarios() {
 		<main className="wrap large">
 			<div className="titre-page">
 				<div className="titre-info">
-					<h1>Les programmes de 2027, côte à côte</h1>
+					<h1>Les réformes des candidats à la présidentielle</h1>
 					<Info label="Comment lire ces cartes">
 						Chaque programme est appliqué à partir de 2028 et suivi jusqu'en{" "}
 						{FIN}. Seules les mesures que le simulateur sait régler sont
@@ -187,7 +187,8 @@ function Scenarios() {
 			<section className="rubrique">
 				<h2>Autres pistes du débat</h2>
 				<p className="sub">
-					Le programme de personne : chacune pousse un seul terme de l'équation.
+					Des mesures qu'aucun candidat ne porte. Chacune agit sur un seul terme
+					de l'équation.
 				</p>
 				<div className="scenarios-types">
 					{PISTES.map((s) => (

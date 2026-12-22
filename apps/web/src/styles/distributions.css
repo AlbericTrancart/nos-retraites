@@ -75,6 +75,14 @@
 .gains {
 	margin: 0;
 }
+/* Légendes des deux bouts, sur deux lignes : elles tiennent sous leur barre. */
+.gains .axis {
+	font-size: 12px;
+	line-height: 1.3;
+}
+.gains .axis span:last-child {
+	text-align: right;
+}
 .gains-barres {
 	height: 200px;
 	display: flex;

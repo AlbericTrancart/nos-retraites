@@ -10,8 +10,12 @@
 	border: 1px solid var(--line);
 	border-radius: 16px;
 	padding: 16px;
+	/* Les cases prennent la hauteur libre : les deux totaux restent sur la même ligne. */
+	display: flex;
+	flex-direction: column;
 }
 .produit {
+	flex: 1;
 	display: grid;
 	grid-template-columns: 1fr auto 1fr;
 	align-items: stretch;
@@ -64,15 +68,18 @@
 }
 .masse {
 	margin: 12px 2px 0;
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: 1fr auto;
 	gap: 2px 10px;
 	align-items: baseline;
 	font-size: 15px;
 }
+/* L'écart se range sous le montant ; sa ligne est réservée même quand il n'y en a pas. */
 .masse em {
+	grid-column: 2;
+	justify-self: end;
 	white-space: nowrap;
-	margin-left: auto;
+	min-height: 1lh;
 }
 .masse strong {
 	font-family: var(--display);
@@ -95,6 +102,14 @@
 	}
 	.op {
 		justify-self: center;
+	}
+	/* Trop étroit pour le libellé et le montant côte à côte : l'un sous l'autre. */
+	.masse {
+		grid-template-columns: 1fr;
+	}
+	.masse em {
+		grid-column: 1;
+		justify-self: start;
 	}
 }
 .equilibre {
@@ -126,11 +141,6 @@
 	padding: 20px;
 	display: grid;
 	gap: 10px;
-}
-.systeme h3 {
-	margin: 0;
-	font-family: var(--display);
-	font-size: 22px;
 }
 .systeme .unit {
 	margin: 0;

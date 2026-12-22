@@ -42,11 +42,11 @@ export const LIMITES = [
 	"Les pensions des retraités les plus âgés sont recalculées avec les barèmes d'aujourd'hui, pas avec ceux de l'année de leur départ.",
 	"Pas de pensions de réversion.",
 	"La population suit les projections de l'Insee de 2026. Natalité et solde migratoire se règlent entre ses variantes basse et haute, par interpolation ; leurs effets sont supposés s'additionner. Les arrivants reçoivent la carrière des personnes de leur âge. Les salaires suivent l'hypothèse du COR : +0,7 % par an au-dessus des prix.",
-	"Dans la projection, la part des retraités qui relève du privé suit la génération : les futurs retraités gardent la part des jeunes retraités d'aujourd'hui. C'est encore trop peu, voir la comparaison avec le COR plus haut.",
-	"Le système entier n'est pas simulé : le modèle prend les totaux projetés par le COR, et ce qui n'est ni le privé ni les fonctionnaires forme un bloc. Dans un scénario, les règles communes à tous (âge, durée, décote, droits familiaux, revalorisation) s'appliquent à ce bloc comme au privé. Les règles propres au régime général (meilleures années, taux plein, minimum contributif, cotisation) ne s'appliquent qu'aux régimes qui lui sont alignés, pas à la fonction publique ni aux régimes spéciaux. Les autres ressources, dont les versements de l'État, et le PIB sont supposés suivre la masse des salaires du privé. Avec cette hypothèse, l'effet de la natalité et des migrations sur le solde retombe près des variantes du COR en 2070, un peu en dessous en 2050.",
+	"Dans la projection, la part des retraités qui relève du privé suit la génération : les futurs retraités gardent la part des jeunes retraités d'aujourd'hui. Cette part reste trop basse : voir la comparaison avec le COR.",
+	"Le système entier n'est pas simulé : le modèle prend les totaux projetés par le COR, et ce qui n'est ni le privé ni les fonctionnaires forme un bloc. Dans un scénario, les règles communes à tous (âge, durée, décote, droits familiaux, revalorisation) s'appliquent à ce bloc comme au privé. Les règles propres au régime général (meilleures années, taux plein, minimum contributif, cotisation) ne s'appliquent qu'aux régimes qui lui sont alignés, pas à la fonction publique ni aux régimes spéciaux. Les autres ressources, dont les versements de l'État, et le PIB sont supposés suivre la masse des salaires du privé. Les effectifs de cotisants et de retraités tous régimes viennent aussi du COR ; hors du privé, fonctionnaires compris, ils suivent les règles communes. Avec cette hypothèse sur les ressources, l'effet de la natalité et des migrations sur le solde retombe près des variantes du COR en 2070, un peu en dessous en 2050.",
 	"Un nouvel âge légal ou une nouvelle durée s'appliquent par étapes de trois mois par génération, à partir de celle qui atteint son âge légal en 2028. C'est le rythme de la réforme de 2023 ; il se règle.",
 	"Les départs pour carrière longue suivent les règles de la Cnav de septembre 2026. Dans un scénario, ils gardent leur avance sur l'âge légal : c'est une hypothèse, aucune loi ne le dit.",
-	"Qui part quand il a le choix ? Le modèle tire au sort : 45 % de ceux qui n'ont ni emploi ni durée suffisante à l'âge légal partent pour inaptitude ou invalidité, un cinquième des autres accepte une décote, et six sur dix de ceux qui ont le taux plein en emploi continuent un peu. Ces parts sont réglées sur les départs de 2021 à 2023 au régime général, et ne changent pas quand les règles changent.",
+	"Le choix du départ est tiré au sort : 45 % de ceux qui n'ont ni emploi ni durée suffisante à l'âge légal partent pour inaptitude ou invalidité, un cinquième des autres accepte une décote, et six sur dix de ceux qui ont le taux plein en emploi continuent un peu. Ces parts sont réglées sur les départs de 2021 à 2023 au régime général, et ne changent pas quand les règles changent.",
 	"Pas de départs pour pénibilité ni pour handicap. Les réglages de la décote et de la surcote ne sont pas encore proposés.",
 	"Le chômage est toujours indemnisé, donc toujours validé. Les fins de droits n'existent pas.",
 	"Les années de parent au foyer sont validées sans condition de ressources, sur une règle simplifiée.",
@@ -240,7 +240,7 @@ const BACKTEST: Record<
 	},
 	"Situation avant la retraite en 2023, en % de la classe d'âge": {
 		texte:
-			"Ce que font les gens juste avant l'âge légal décide de ce que rapporte son relèvement. L'emploi après 55 ans a beaucoup monté depuis 2010 : le modèle suit cette hausse et la suppose acquise ensuite. L'enquête couvre toute la population, le modèle les seuls salariés du privé.",
+			"La situation juste avant l'âge légal détermine ce que rapporte son relèvement. L'emploi après 55 ans a beaucoup monté depuis 2010 : le modèle suit cette hausse et la suppose acquise ensuite. L'enquête couvre toute la population, le modèle les seuls salariés du privé.",
 		source: "Insee, enquête Emploi 2023.",
 		format: (x) => entier(x),
 		enPoints: true,
@@ -248,7 +248,7 @@ const BACKTEST: Record<
 	"Réforme de 2010 : situation à 60 ans de ceux qui ne peuvent plus partir, en %":
 		{
 			texte:
-				"Quand l'âge légal est passé de 60 à 62 ans, que sont devenus à 60 ans ceux qui seraient partis ? Le modèle n'est pas réglé sur cette évaluation. Il retrouve la part restée en emploi, mais classe sans activité une partie de ceux qu'elle trouve au chômage.",
+				"Situation à 60 ans de ceux qui seraient partis avant le passage de l'âge légal de 60 à 62 ans. Le modèle n'est pas réglé sur cette évaluation. Il retrouve la part restée en emploi, mais classe sans activité une partie de ceux qu'elle trouve au chômage.",
 			source:
 				"Rabaté et Rochut, évaluation sur un échantillon de la Cnav, présentée au Conseil d'orientation des retraites en 2016.",
 			format: (x) => entier(x),
@@ -260,7 +260,7 @@ export const COMPARAISONS: Comparaison[] = [
 	{
 		titre: "Effectifs et masses en 2026",
 		texte:
-			"Chaque personne simulée représente les personnes réelles de son âge et de son sexe qui relèvent du privé. La part du privé à chaque âge est réglée sur les cotisants et les retraités de l'Agirc-Arrco : l'accord sur les effectifs est donc voulu. Les masses, elles, sont une vérification. La complémentaire est trop basse : voir plus bas le détail par régime. Pour la base, la comparaison n'est pas à champ égal : le régime général verse une pension à 14,7 millions de personnes, dont environ deux millions n'ont pas de complémentaire du privé (anciens indépendants, contractuels du public, carrières très courtes) et ne sont pas simulées.",
+			"Chaque personne simulée représente les personnes réelles de son âge et de son sexe qui relèvent du privé. La part du privé à chaque âge est réglée sur les cotisants et les retraités de l'Agirc-Arrco : l'accord sur les effectifs est donc voulu. Les masses sont une vérification. La complémentaire est trop basse : voir plus bas le détail par régime. Pour la base, la comparaison n'est pas à champ égal : le régime général verse une pension à 14,7 millions de personnes, dont environ deux millions n'ont pas de complémentaire du privé (anciens indépendants, contractuels du public, carrières très courtes) et ne sont pas simulées.",
 		source:
 			"Insee, pyramide des âges au 1er janvier 2026 ; Agirc-Arrco et Drees pour les effectifs de fin 2024 ; comptes 2025 du régime général et de l'Agirc-Arrco. Les cotisations publiées incluent les indépendants ; les pensions publiées sont celles de fin 2024, ramenées en euros de 2026.",
 		format: (x) => decimal(x),

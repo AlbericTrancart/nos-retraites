@@ -608,6 +608,13 @@ ul.limites {
 .titre-info h2 {
 	margin-bottom: 0;
 }
+/* La marge haute du titre passe au conteneur : sinon elle décale la bulle vers le haut. */
+.titre-info h1 {
+	margin-top: 0;
+}
+.titre-info:has(h1) {
+	margin-top: 16px;
+}
 .bloc > .titre-info {
 	margin-bottom: 12px;
 }

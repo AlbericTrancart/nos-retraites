@@ -17,19 +17,19 @@ export const Route = createFileRoute("/modele")({ component: Modele });
 const ETAPES: { icone: IconName; titre: string; texte: string }[] = [
 	{
 		icone: "population",
-		titre: "Inventer des vies",
+		titre: "Générer les carrières",
 		texte:
-			"30 000 salariés du privé et près de 10 000 fonctionnaires, nés de 1930 à 2052. Dans le privé, des tirages décident chaque année si chacun travaille, perd son emploi, tombe malade ou s'arrête, et pour combien de mois ; les salaires sont réglés sur ceux de 2025, les durées de carrière sur celles de la génération 1953. Les fonctionnaires ont une carrière plus simple : quelques années ailleurs, puis un emploi continu. Les tirages sont les mêmes d'un scénario à l'autre : seul ce que vous changez fait bouger le résultat.",
+			"30 000 salariés du privé et près de 10 000 fonctionnaires, nés de 1930 à 2052. Dans le privé, des tirages décident chaque année si chacun travaille, perd son emploi, tombe malade ou s'arrête, et pour combien de mois ; les salaires sont réglés sur ceux de 2025, les durées de carrière sur celles de la génération 1953. Les fonctionnaires ont une carrière plus simple : quelques années ailleurs, puis un emploi continu. Les tirages sont identiques d'un scénario à l'autre : seuls vos réglages changent le résultat.",
 	},
 	{
 		icone: "carriere",
-		titre: "Tenir leur compte",
+		titre: "Compter les droits acquis",
 		texte:
 			"Pour chaque année : les trimestres validés, le salaire retenu sous le plafond, les points de retraite complémentaire. Pour un fonctionnaire : les trimestres de services, le traitement et les primes. Ce compte ne dépend pas de vos réglages de pension.",
 	},
 	{
 		icone: "age",
-		titre: "Décider du départ",
+		titre: "Déterminer le départ",
 		texte:
 			"Personne ne part avant l'âge légal, sauf carrière longue ou catégorie active de la fonction publique. Ensuite un tirage propre à chacun décide : partir pour inaptitude, accepter une décote, attendre le taux plein, ou continuer un peu. Les parts sont réglées sur les départs observés et ne changent pas quand les règles changent.",
 	},
@@ -41,9 +41,9 @@ const ETAPES: { icone: IconName; titre: string; texte: string }[] = [
 	},
 	{
 		icone: "tableau",
-		titre: "Photographier, puis projeter",
+		titre: "Projeter jusqu'en 2070",
 		texte:
-			"On regarde qui cotise et qui perçoit en 2026, puis chaque année jusqu'en 2070 : la population suit la projection de l'Insee, les salaires celle du COR. Une réforme ne touche que ceux qui partent à partir de 2028.",
+			"Cotisants et retraités sont comptés en 2026, puis chaque année jusqu'en 2070 : la population suit la projection de l'Insee, les salaires celle du COR. Une réforme ne touche que ceux qui partent à partir de 2028.",
 	},
 ];
 
@@ -81,31 +81,29 @@ function Modele() {
 			<div className="titre-page">
 				<h1>Sous le capot</h1>
 				<p className="sub">
-					Ce que le modèle fait, d'où viennent ses chiffres, ce qu'il suppose et
-					ce qu'il ignore. Rien ici n'est caché : si une hypothèse vous paraît
-					fausse, elle l'est peut-être.
+					Les règles de calcul, les sources, les hypothèses et les limites du
+					modèle.
 				</p>
 			</div>
 
 			<p className="suite-lien">
 				<Link to="/ressources" search={(x) => x}>
-					Voir le détail des ressources hors cotisations et de la capitalisation
+					Ressources hors cotisations et capitalisation
 					<Icon name="fleche" size={18} />
 				</Link>
 			</p>
 
 			<section className="bloc">
-				<h2>Une vie dans le modèle</h2>
+				<h2>Le parcours d'une personne simulée</h2>
 				<p className="sub">
-					Le modèle suit chaque personne année après année : ce qu'elle gagne,
-					ce qu'elle cotise et à quel régime, les droits qu'elle acquiert, puis
-					la pension que chaque régime lui verse.
+					Chaque année : salaire, cotisations par régime, droits acquis, puis
+					pension versée par chaque régime.
 				</p>
 				<Parcours />
 			</section>
 
 			<section className="bloc">
-				<h2>Cinq étapes</h2>
+				<h2>Les cinq étapes du calcul</h2>
 				<ol className="etapes">
 					{ETAPES.map((e) => (
 						<li key={e.titre}>
@@ -118,12 +116,11 @@ function Modele() {
 			</section>
 
 			<section className="bloc">
-				<h2>Face aux chiffres publics</h2>
+				<h2>Comparaison avec les chiffres publiés</h2>
 				<p className="sub">
 					Le modèle est réglé sur les salaires et les durées de carrière
-					publiés. On lui fait ensuite rejouer le passé, de 2010 à 2024, et on
-					compare ce qu'il donne à ce qui a été observé. Les lignes surlignées
-					s'écartent de plus de 10 %, ou de plus de 5 points pour les parts.
+					publiés, puis il rejoue le passé, de 2010 à 2024. Lignes surlignées :
+					écart de plus de 10 %, ou de plus de 5 points pour les parts.
 				</p>
 				{COMPARAISONS.map((c) => (
 					<div key={c.titre} className="comparaison">
@@ -183,10 +180,10 @@ function Modele() {
 			</section>
 
 			<section className="bloc">
-				<h2>Ce qui vient de la loi</h2>
+				<h2>Les paramètres tirés de la loi</h2>
 				<p className="sub">
-					Ces valeurs ont été lues dans les textes et barèmes publics. Le lien
-					mène à la source.
+					Valeurs lues dans les textes et barèmes publics, avec le lien vers la
+					source.
 				</p>
 				<table className="table sources">
 					<tbody>
@@ -231,26 +228,24 @@ function Modele() {
 					</tbody>
 				</table>
 				<p className="reserve">
-					Les règles de la fonction publique ont été lues sur les sites des
-					régimes et dans le rapport annexé au budget, pas dans les textes de
-					loi eux-mêmes.
+					Règles de la fonction publique : lues sur les sites des régimes et
+					dans le rapport annexé au budget, pas dans les textes de loi.
 				</p>
 				<p className="reserve">
-					Les séries d'avant 2019 de la retraite complémentaire viennent des
-					barèmes de l'Institut des politiques publiques, une source secondaire
-					: l'historique officiel n'était pas accessible.
+					Retraite complémentaire avant 2019 : barèmes de l'Institut des
+					politiques publiques, une source secondaire. L'historique officiel
+					n'était pas accessible.
 				</p>
 			</section>
 
 			<section className="bloc">
 				<h2>Politiques familiales et natalité</h2>
 				<p className="sub">
-					Le groupe « Politiques familiales » du simulateur traduit une
-					politique en enfants par femme. Ces chiffres viennent de{" "}
-					{politiques.etudes.length} évaluations de réformes menées à
-					l'étranger, lues une à une. Aucune ne porte sur la France, où la
-					natalité et l'accueil des jeunes enfants sont déjà parmi les plus
-					élevés d'Europe : la transposition est une hypothèse, pas un résultat.
+					Le groupe « Politiques familiales » traduit une politique en enfants
+					par femme, d'après {politiques.etudes.length} évaluations de réformes
+					menées à l'étranger. Aucune ne porte sur la France, où la natalité et
+					l'accueil des jeunes enfants sont déjà parmi les plus élevés d'Europe
+					: la transposition est une hypothèse.
 				</p>
 				<div className="defile">
 					<table className="table large">
@@ -299,12 +294,11 @@ function Modele() {
 			</section>
 
 			<section className="bloc">
-				<h2>Ce qui est ajusté</h2>
+				<h2>Les paramètres ajustés</h2>
 				<p className="sub">
-					Aucune statistique ne donne ces chiffres directement. Un programme les
-					ajuste jusqu'à ce que les salaires et les durées de carrière simulés
-					ressemblent aux chiffres publiés ci-dessus. D'autres valeurs
-					donneraient peut-être un accord aussi bon.
+					Valeurs non publiées : un programme les ajuste pour que les salaires
+					et les durées de carrière simulés approchent les chiffres publiés.
+					D'autres valeurs pourraient donner un accord aussi bon.
 				</p>
 				<table className="table">
 					<tbody>
@@ -318,9 +312,9 @@ function Modele() {
 				</table>
 				<h3>Carrières des fonctionnaires</h3>
 				<p className="sub">
-					Ces valeurs-là ne sortent pas d'un programme : elles sont réglées à la
-					main jusqu'à ce que les durées, les traitements, les âges et les
-					pensions simulés approchent ceux que publient les deux régimes.
+					Valeurs réglées à la main pour que les durées, les traitements, les
+					âges et les pensions simulés approchent ceux que publient les deux
+					régimes.
 				</p>
 				<table className="table">
 					<tbody>
@@ -335,7 +329,7 @@ function Modele() {
 			</section>
 
 			<section className="bloc">
-				<h2>Ce que le modèle ne fait pas</h2>
+				<h2>Les limites du modèle</h2>
 				<ul className="limites">
 					{LIMITES.map((l) => (
 						<li key={l}>{l}</li>

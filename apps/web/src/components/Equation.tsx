@@ -41,7 +41,10 @@ function Case(props: {
 	);
 }
 
-/** Les deux côtés de l'équation, terme par terme, avec l'écart au droit en vigueur. */
+/**
+ * L'équation de tous les régimes, terme par terme, avec l'écart au droit en vigueur. Les moyennes
+ * sont des quotients : cotisations par cotisant, dépenses de retraite par retraité de droit direct.
+ */
 export function Equation({
 	reference,
 	courant,
@@ -57,16 +60,12 @@ export function Equation({
 	const touches = new Set<Terme>();
 	for (const id of Object.keys(reglages) as LevierId[])
 		for (const t of LEVIER[id].termes) touches.add(t);
-	const ecartCotisations = variation(
-		courant.masses.cotisations,
-		reference.masses.cotisations,
-	);
-	const ecartPensions = variation(
-		courant.masses.pensions,
-		reference.masses.pensions,
-	);
 	const sys = courant.systeme;
 	const sysReference = reference.systeme;
+	const ecartCotisations = variation(sys.cotisations, sysReference.cotisations);
+	const ecartPensions = variation(sys.depenses, sysReference.depenses);
+	const cotisationMoyenne = (a: typeof sys) => a.cotisations / a.cotisants;
+	const pensionMoyenne = (a: typeof sys) => a.depenses / a.retraites / 12;
 	const solde = soldeLu(sys, lecture);
 	const soldeReference = soldeLu(sysReference, lecture);
 	/** Écart de solde du système entier, en milliards : positif, il faut trouver moins d'argent. */
@@ -103,62 +102,50 @@ export function Equation({
 				<div className="produit">
 					<Case
 						terme="cotisants"
-						valeur={personnes(courant.effectifs.cotisants)}
-						ecart={variation(
-							courant.effectifs.cotisants,
-							reference.effectifs.cotisants,
-						)}
+						valeur={personnes(sys.cotisants)}
+						ecart={variation(sys.cotisants, sysReference.cotisants)}
 						touche={touches.has("cotisants")}
 					/>
 					<span className="op">×</span>
 					<Case
 						terme="cotisation"
-						valeur={`${euros(courant.cotisations.resume.moyenne)} par an`}
+						valeur={`${euros(cotisationMoyenne(sys))} par an`}
 						ecart={variation(
-							courant.cotisations.resume.moyenne,
-							reference.cotisations.resume.moyenne,
+							cotisationMoyenne(sys),
+							cotisationMoyenne(sysReference),
 						)}
 						touche={touches.has("cotisation")}
 					/>
 				</div>
 				<p className="masse ressources">
 					Cotisations versées par an{" "}
-					<strong className="num">
-						{milliards(courant.masses.cotisations)}
-					</strong>
-					{ecartCotisations && <em className="num"> {ecartCotisations}</em>}
+					<strong className="num">{milliards(sys.cotisations)}</strong>
+					<em className="num">{ecartCotisations}</em>
 				</p>
 			</div>
 			<div className="cote">
 				<div className="produit">
 					<Case
 						terme="retraites"
-						valeur={personnes(courant.effectifs.retraites)}
-						ecart={variation(
-							courant.effectifs.retraites,
-							reference.effectifs.retraites,
-						)}
+						valeur={personnes(sys.retraites)}
+						ecart={variation(sys.retraites, sysReference.retraites)}
 						touche={touches.has("retraites")}
 					/>
 					<span className="op">×</span>
 					<Case
 						terme="pension"
-						valeur={`${euros(courant.pensions.resume.moyenne)} par mois`}
-						ecart={variation(
-							courant.pensions.resume.moyenne,
-							reference.pensions.resume.moyenne,
-						)}
+						valeur={`${euros(pensionMoyenne(sys))} par mois`}
+						ecart={variation(pensionMoyenne(sys), pensionMoyenne(sysReference))}
 						touche={touches.has("pension")}
 					/>
 				</div>
 				<p className="masse depenses">
 					Pensions versées par an{" "}
-					<strong className="num">{milliards(courant.masses.pensions)}</strong>
-					{ecartPensions && <em className="num"> {ecartPensions}</em>}
+					<strong className="num">{milliards(sys.depenses)}</strong>
+					<em className="num">{ecartPensions}</em>
 				</p>
 			</div>
 			<div className="systeme">
-				<h3>Tous régimes confondus, en {courant.anneeReference}</h3>
 				<p className="unit">
 					{milliards(sys.depenses)} de dépenses de retraite
 					{charges > 0 && `, plus ${milliards(charges)} d'intérêts de la dette`}

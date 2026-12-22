@@ -97,15 +97,14 @@ function Ressources() {
 				<div className="titre-page">
 					<h1>Ressources et capitalisation</h1>
 					<p className="sub">
-						D'où vient l'argent des retraites en dehors des cotisations, ce
-						qu'un scénario y ajoute, et ce que donnerait un étage par
-						capitalisation. Les réglages correspondants sont dans « Cotisations
-						et autres ressources » et « Capitalisation ».
+						Les ressources des retraites hors cotisations, ce qu'un scénario y
+						ajoute, et l'effet d'un étage par capitalisation. Réglages : «
+						Cotisations et autres ressources » et « Capitalisation ».
 					</p>
 				</div>
 
 				<section className="bloc">
-					<h2>D'où vient l'argent, en {SOURCE_RESSOURCES.annee}</h2>
+					<h2>Les ressources en {SOURCE_RESSOURCES.annee}</h2>
 					<p className="sub">
 						Tous régimes, en milliards d'euros. Un tiers des ressources ne vient
 						pas des cotisations : l'État employeur, des impôts affectés, des
@@ -254,8 +253,8 @@ function Scenario({
 				/>
 				<Courbe
 					{...communs}
-					titre="Ressources moins dépenses"
-					aide="Sous zéro, il manque de l'argent."
+					titre="Solde annuel"
+					aide="Ressources moins dépenses."
 					reference={serie(reference, (a) => md(a.solde))}
 					courant={serie(courant, (a) => md(a.solde))}
 					couleur="var(--besoin)"

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChoixAnnee } from "../components/ChoixAnnee";
 import { Distributions } from "../components/Distributions";
@@ -82,7 +82,7 @@ function Simuler() {
 					</output>
 				)}
 				<div className="titre-page titre-info">
-					<h1>Simuler</h1>
+					<h1>Créer sa réforme</h1>
 					<Info label="Ce que montre cette page">
 						Votre scénario s'applique à partir de 2028, à ceux qui ne sont pas
 						encore partis à la retraite. Tout est comparé à ce que donnerait la
@@ -94,7 +94,7 @@ function Simuler() {
 					<>
 						<section className="bloc">
 							<div className="titre-info">
-								<h2>Dans le temps, jusqu'en 2070</h2>
+								<h2>La projection jusqu'en 2070</h2>
 								<Info label="Les hypothèses de la projection">
 									La population suit les projections de l'Insee, les salaires
 									progressent de 0,7 % par an au-dessus des prix. Tous les
@@ -106,11 +106,8 @@ function Simuler() {
 						</section>
 
 						<section className="bloc">
-							<h2>Combien d'années de retraite</h2>
-							<p className="sub">
-								Selon le niveau de pension, en moyenne : ceux qui ont les plus
-								basses partent plus tard et vivent moins longtemps.
-							</p>
+							<h2>La durée de la retraite</h2>
+							<p className="sub">Selon le niveau de pension, en moyenne</p>
 							<DureesDeRetraite />
 						</section>
 
@@ -122,8 +119,8 @@ function Simuler() {
 						<section className="bloc">
 							<h2>L'équation des retraites en {annee}</h2>
 							<p className="sub">
-								D'un côté ceux qui cotisent, de l'autre ceux qui perçoivent. Les
-								termes encadrés sont ceux que vos réglages visent.
+								Tous régimes confondus. Les termes encadrés sont ceux que vos
+								réglages modifient.
 							</p>
 							<Equation
 								reference={reference}
@@ -131,21 +128,11 @@ function Simuler() {
 								reglages={reglages}
 								lecture={lecture}
 							/>
-							<p className="reserve">
-								Les cases du haut ne portent que sur le régime général et
-								l'Agirc-Arrco, pensions de droit direct : les salariés du privé,
-								et les fonctionnaires pour leurs années de salarié. Le total
-								tous régimes vient des projections du Conseil d'orientation des
-								retraites. Dans un scénario, les fonctionnaires suivent leurs
-								propres règles ; les autres régimes suivent les règles communes
-								à tous (âge, durée, revalorisation).
-							</p>
 						</section>
 
 						<section className="bloc">
-							<h2>Les deux distributions</h2>
+							<h2>La répartition des salaires et des pensions</h2>
 							<p className="sub">
-								Plus une barre est haute, plus il y a de monde à ce niveau.
 								{modifies > 0 && " Le trait noir rappelle la loi actuelle."}
 							</p>
 							<Distributions
@@ -157,7 +144,7 @@ function Simuler() {
 
 						<div className="duo">
 							<section className="bloc card pleine">
-								<h3>Qui gagne, qui perd parmi les retraités de {annee}</h3>
+								<h3>Gagnants et perdants parmi les retraités de {annee}</h3>
 								{ecarts && <GainsPertes ecarts={ecarts} />}
 							</section>
 							<section className="bloc card pleine">
@@ -167,63 +154,7 @@ function Simuler() {
 						</div>
 
 						<section className="bloc">
-							<h2>Les fonctionnaires en {annee}</h2>
-							<p className="sub">
-								Agents de l'État, des collectivités et des hôpitaux, militaires
-								compris pour la pension moyenne. Leur pension se calcule sur le
-								traitement des six derniers mois, sans les primes. Seule leur
-								pension de fonctionnaire est comptée ici ; celle qu'une partie
-								d'entre eux touche du privé est dans les distributions
-								ci-dessus.
-							</p>
-							<div className="faits">
-								<Fait
-									valeur={euros(courant.fonctionPublique.pensionMoyenne)}
-									ecart={ecart(
-										courant.fonctionPublique.pensionMoyenne,
-										reference.fonctionPublique.pensionMoyenne,
-										euros,
-										5,
-									)}
-									legende="pension moyenne des fonctionnaires retraités, par mois"
-								/>
-								<Fait
-									valeur={euros(courant.fonctionPublique.nouveaux.peuDePrimes)}
-									ecart={ecart(
-										courant.fonctionPublique.nouveaux.peuDePrimes,
-										reference.fonctionPublique.nouveaux.peuDePrimes,
-										euros,
-										5,
-									)}
-									legende="première pension de ceux qui ont peu de primes, les enseignants surtout"
-								/>
-								<Fait
-									valeur={euros(
-										courant.fonctionPublique.nouveaux.beaucoupDePrimes,
-									)}
-									ecart={ecart(
-										courant.fonctionPublique.nouveaux.beaucoupDePrimes,
-										reference.fonctionPublique.nouveaux.beaucoupDePrimes,
-										euros,
-										5,
-									)}
-									legende="première pension de ceux dont les primes dépassent 30 % du traitement"
-								/>
-								<Fait
-									valeur={`${decimal(courant.fonctionPublique.ageMoyenDepart)} ans`}
-									ecart={ecart(
-										courant.fonctionPublique.ageMoyenDepart,
-										reference.fonctionPublique.ageMoyenDepart,
-										annees,
-										0.05,
-									)}
-									legende="âge moyen de départ des civils, hors invalidité, autour de cette année-là"
-								/>
-							</div>
-						</section>
-
-						<section className="bloc">
-							<h2>Les retraités de {annee}</h2>
+							<h2>En résumé pour l'année {annee}</h2>
 							<div className="faits">
 								<Fait
 									valeur={`${decimal(courant.ageMoyenDepart)} ans`}
@@ -275,12 +206,14 @@ function Simuler() {
 				<aside className="note">
 					<Icon name="attention" />
 					<p>
-						<strong>Des ordres de grandeur, pas une prévision.</strong> Les
-						carrières sont inventées, réglées sur les salaires et les durées
-						publiés. Les salariés du privé et les fonctionnaires sont simulés,
-						les autres régimes suivent les projections officielles. La natalité
-						et le solde migratoire se règlent entre les variantes basse et haute
-						de l'Insee.
+						<strong>Le modèle a des limites.</strong> Les carrières sont
+						inventées et réglées sur les données publiques de l'Insee, de la
+						Drees et du Conseil d'orientation des retraites. Seuls les salariés
+						du privé et les fonctionnaires sont simulés ; les autres régimes
+						suivent les projections du COR.{" "}
+						<Link to="/modele" search={(x) => x}>
+							Explorer les limites du modèle
+						</Link>
 					</p>
 				</aside>
 			</div>
