@@ -18,6 +18,10 @@ export interface AnneeCadrage {
 	 * les seuls, hors du privé simulé, à suivre toutes ses règles de calcul.
 	 */
 	depensesAlignes?: number;
+	/** Personnes en emploi qui cotisent à un régime, chacune comptée une fois. */
+	cotisants: number;
+	/** Retraités de droit direct, tous régimes, chacun compté une fois. */
+	retraites: number;
 }
 
 /** Trajectoire de référence du système entier, sur laquelle le bloc résiduel est calé. */
@@ -39,6 +43,10 @@ export interface AnneeSysteme {
 	pib: number;
 	depenses: number;
 	cotisations: number;
+	/** Cotisants de tous les régimes, en personnes. */
+	cotisants: number;
+	/** Retraités de droit direct de tous les régimes, en personnes. */
+	retraites: number;
 	/** Ressources hors cotisations, ressources nouvelles du scénario comprises. */
 	autresRessources: number;
 	/** Les ressources hors cotisations de la loi actuelle, poste par poste, chacun suivant son assiette. */
@@ -75,6 +83,10 @@ export interface AnneeSysteme {
  * - les cotisations des autres régimes suivent aussi cette projection : une hausse du taux du privé
  *   ne s'y applique pas.
  * Les autres ressources, dont les versements de l'État, et le PIB suivent la masse des salaires du privé.
+ *
+ * Les effectifs suivent la même logique : ceux du privé bougent comme le moteur les compte, les
+ * cotisants et les retraités que le privé ne compte pas (fonctionnaires compris) comme ceux de la
+ * projection `universel`.
  *
  * Avec `fonctionPublique`, les pensions des fonctionnaires civils de l'État, des collectivités et des
  * hôpitaux sont celles de leur propre projection. Leurs cotisations restent dans le bloc résiduel :
@@ -143,12 +155,19 @@ export function computeSysteme(
 			pensions: rapport(depenses, c.depenses),
 		});
 		const autresRessources = Object.values(postes).reduce((t, x) => t + x, 0);
+		// Effectifs : le privé bouge comme le moteur le compte, le reste suit les règles communes.
+		const effectif = (total: number, cle: "cotisants" | "retraites") =>
+			total +
+			(s[cle] - r[cle]) +
+			Math.max(0, total - r[cle]) * (rapport(u[cle], r[cle]) - 1);
 		const ressources = cotisations + autresRessources;
 		resultat.push({
 			annee: s.annee,
 			pib: c.pib * activite,
 			depenses,
 			cotisations,
+			cotisants: effectif(c.cotisants, "cotisants"),
+			retraites: effectif(c.retraites, "retraites"),
 			autresRessources,
 			postes,
 			ressourcesNouvelles: 0,

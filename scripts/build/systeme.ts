@@ -56,8 +56,14 @@ const annees: Record<
 		ressources: number;
 		contributionsEtat: number;
 		depensesAlignes: number;
+		cotisants: number;
+		retraites: number;
 	}
 > = {};
+// Effectifs tous régimes, en millions : personnes en emploi qui cotisent, retraités de droit direct.
+const effectifs = f.effectifs;
+const personnes = (s: unknown, annee: number) =>
+	Math.round(lire(s as Serie, annee) * 1e6);
 // Régimes alignés sur le régime général (Cnav, indépendants, salariés agricoles, FSV) : le groupe « Lura » du COR.
 const groupes = f.parGroupeDeRegimes.depensesPartPIB.horsTransfertsInternes;
 for (let annee = ANNEE; annee <= FIN; annee++) {
@@ -69,6 +75,8 @@ for (let annee = ANNEE; annee <= FIN; annee++) {
 		depenses: Math.round(part(f.depensesPartPIB.scenarioReference)),
 		ressources: Math.round(part(f.ressourcesPartPIB.scenarioReference)),
 		depensesAlignes: Math.round(part(groupes.LURA)),
+		cotisants: personnes(effectifs.cotisantsMillions.scenarioReference, annee),
+		retraites: personnes(effectifs.retraitesMillions.scenarioReference, annee),
 		contributionsEtat: Math.round(
 			part(
 				f.tauxDePrelevementEtContributionEtat.contributionEtSubventionsEtat

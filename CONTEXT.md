@@ -61,7 +61,7 @@ Un terme, une définition. L'identifiant de code est le terme sans accents (`dec
 - **Bloc résiduel** : ce qui manque au privé et aux fonctionnaires simulés pour retrouver les totaux publiés du système entier (autres régimes, réversion, autres ressources) ; dans un scénario, les régimes alignés sur le régime général suivent toutes ses règles, les autres seulement les règles communes à tous.
 - **Règle commune** : règle d'un scénario qui vaut pour tous les régimes (âge légal, durée requise, âge du taux plein automatique, avance pour début précoce, décote et surcote, droits familiaux, revalorisation), par opposition aux règles propres au privé (meilleures années, taux plein, minimum contributif, valeur du point, taux de cotisation).
 - **Régime aligné** : régime de base qui applique les règles de calcul du régime général (indépendants, salariés agricoles).
-- **Cadrage** : totaux publiés du système entier, année par année, sur lesquels le bloc résiduel est calé (projections du COR).
+- **Cadrage** : totaux publiés du système entier, année par année, sur lesquels le bloc résiduel est calé (projections du COR) : dépenses, ressources, et effectifs de cotisants et de retraités de droit direct, chaque personne comptée une fois.
 - **Barème** : table versionnée des paramètres légaux par génération ou par année (âge légal, durée requise, taux).
 - **Âge légal** : âge minimal d'ouverture des droits à la retraite.
 - **Âge du taux plein automatique** : âge à partir duquel la décote ne s'applique plus, quelle que soit la durée validée.
