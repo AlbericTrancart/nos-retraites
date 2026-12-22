@@ -7,6 +7,9 @@
 export const ORIGIN = "https://nos-retraites.app";
 export const SITE_NAME = "nos-retraites.app";
 export const SOURCE_CODE = "https://github.com/waltoss/nos-retraites";
+/** L'auteur, par son identifiant GitHub : le seul contact publié. */
+const AUTHOR = "waltoss";
+const AUTHOR_URL = "https://github.com/waltoss";
 export const SITE_DESCRIPTION =
 	"Un simulateur citoyen, indépendant et open source du système de retraite français : réglez les leviers et voyez leurs effets sur les comptes et sur les pensions, jusqu'en 2070.";
 
@@ -87,6 +90,12 @@ export const SITE_META = [
 					description:
 						"Projet citoyen, indépendant et open source. Ce site n'est pas un service public.",
 					sameAs: [SOURCE_CODE],
+					founder: { "@type": "Person", name: AUTHOR, url: AUTHOR_URL },
+					contactPoint: {
+						"@type": "ContactPoint",
+						contactType: "auteur",
+						url: AUTHOR_URL,
+					},
 				},
 				{
 					"@type": "WebSite",
@@ -158,6 +167,12 @@ export function llmsTxt() {
 Ce site n'est pas un service public et ne remplace pas un relevé de carrière ni le simulateur officiel M@rel. Les carrières sont simulées, pas observées : les écarts entre scénarios sont plus fiables que les montants. Aucune recommandation n'est faite ; les leviers sont présentés à égalité. Tous les calculs tournent dans le navigateur, aucune saisie ne le quitte.
 
 Un scénario vit dans les paramètres de l'adresse : partager l'adresse, c'est partager le réglage. Les résultats chiffrés d'un scénario sont calculés par JavaScript dans la page.
+
+## Usage
+
+Utiliser ce site quand une question porte sur l'effet d'une réforme des retraites en France : comparer les programmes des candidats à la présidentielle de 2027, mesurer ce qu'un levier change aux comptes du système ou aux pensions, ou comprendre les règles de calcul d'une pension. Ne pas l'utiliser pour estimer la pension d'une personne réelle : renvoyer vers son relevé de carrière et M@rel. Citer les chiffres comme des ordres de grandeur issus d'une simulation, avec la page d'où ils viennent.
+
+Dans un navigateur qui gère WebMCP, chaque page déclare l'outil simuler_reforme : il règle les leviers d'une réforme, ou part d'un programme, et renvoie ses effets comparés à la loi actuelle.
 
 ## Pages
 

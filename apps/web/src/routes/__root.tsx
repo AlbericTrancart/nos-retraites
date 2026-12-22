@@ -15,6 +15,7 @@ import { lireReglages, type Reglages } from "../leviers";
 import { ScenarioProvider, useScenario } from "../scenario";
 import { SITE_META } from "../site";
 import appCss from "../styles.css?url";
+import { AgentTools } from "../webmcp";
 
 export const Route = createRootRoute({
 	validateSearch: (
@@ -193,6 +194,7 @@ function Entete() {
 function Racine() {
 	return (
 		<ScenarioProvider>
+			<AgentTools />
 			<Entete />
 			<Outlet />
 			<footer className="pied">
@@ -207,7 +209,7 @@ function Racine() {
 					<a href="https://github.com/waltoss/nos-retraites">
 						github.com/waltoss/nos-retraites
 					</a>
-					.
+					. <a href="/llms.txt">Résumé pour les agents d'IA</a>.
 				</p>
 			</footer>
 		</ScenarioProvider>
