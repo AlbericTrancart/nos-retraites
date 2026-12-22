@@ -7,11 +7,14 @@
  * La norme est un brouillon. La forme suivie est celle que Chrome livre (`document.modelContext`,
  * propriétés à plat) ; celle du texte du W3C (`window.toolManager`) n'a pas de navigateur.
  *
+ * Le panneau des leviers porte en plus une déclaration dans le HTML (`components/PanneauLeviers.tsx`) :
+ * la forme déclarative de WebMCP, lisible sans exécuter le script.
+ *
  * Les déclarations sont écrites en clair dans l'appel, sans rien de calculé : un lecteur du code
  * servi, humain ou robot, y lit le nom, la description et les entrées de chaque outil. Les leviers,
  * eux, ne sont pas recopiés dans le schéma : `lister_leviers` les donne depuis `leviers.ts`.
  */
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { ANNEE_DEFAUT, ANNEES, lireAnnee } from "./annee";
 import {
 	GROUPES,
@@ -156,26 +159,14 @@ declare global {
 	}
 }
 
-/** Déclare les outils tant que la page est ouverte. N'affiche rien. */
-export function AgentTools() {
+/**
+ * Applique des réglages à la page et renvoie leurs effets, tels qu'un outil les rend à l'agent.
+ * `ignores` : ce que l'agent a demandé et qui n'a pas été retenu.
+ */
+export function useSimulation() {
 	const { remplacer, setAnnee, demander } = useScenario();
-	useEffect(() => {
-		const fin = new AbortController();
-		const execute = async (input: Input = {}) => {
-			const demandes = input.reglages ?? {};
-			const lus = lireReglages(demandes);
-			const depart =
-				SCENARIOS.find((s) => s.id === input.programme)?.reglages ?? {};
-			const reglages: Reglages = { ...depart, ...lus };
-			// Une valeur égale à la loi actuelle n'est pas un réglage, mais elle annule celle du programme de départ.
-			const ignores: string[] = [];
-			for (const [id, brut] of Object.entries(demandes)) {
-				if (id in lus) continue;
-				const l = LEVIER[id as LevierId];
-				if (l && Number(brut) === l.defaut) delete reglages[l.id];
-				else ignores.push(id);
-			}
-			const annee = lireAnnee({ annee: input.annee });
+	return useCallback(
+		async (reglages: Reglages, annee: number, ignores: string[] = []) => {
 			remplacer(reglages);
 			setAnnee(annee);
 			const { reference, resultats } = await demander({
@@ -190,6 +181,31 @@ export function AgentTools() {
 				reference,
 				resultats[0] as ResultatLeger,
 			);
+		},
+		[remplacer, setAnnee, demander],
+	);
+}
+
+/** Déclare les outils tant que la page est ouverte. N'affiche rien. */
+export function AgentTools() {
+	const simulate = useSimulation();
+	useEffect(() => {
+		const fin = new AbortController();
+		const execute = (input: Input = {}) => {
+			const demandes = input.reglages ?? {};
+			const lus = lireReglages(demandes);
+			const depart =
+				SCENARIOS.find((s) => s.id === input.programme)?.reglages ?? {};
+			const reglages: Reglages = { ...depart, ...lus };
+			// Une valeur égale à la loi actuelle n'est pas un réglage, mais elle annule celle du programme de départ.
+			const ignores: string[] = [];
+			for (const [id, brut] of Object.entries(demandes)) {
+				if (id in lus) continue;
+				const l = LEVIER[id as LevierId];
+				if (l && Number(brut) === l.defaut) delete reglages[l.id];
+				else ignores.push(id);
+			}
+			return simulate(reglages, lireAnnee({ annee: input.annee }), ignores);
 		};
 		const options = { signal: fin.signal };
 		try {
@@ -253,6 +269,6 @@ export function AgentTools() {
 			for (const r of registered) if (r instanceof Promise) r.catch(() => {});
 		} catch {}
 		return () => fin.abort();
-	}, [remplacer, setAnnee, demander]);
+	}, [simulate]);
 	return null;
 }

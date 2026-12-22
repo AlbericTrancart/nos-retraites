@@ -44,6 +44,10 @@
 	border: 1px solid var(--line);
 	border-radius: 16px;
 }
+/* Le formulaire ne sert qu'à déclarer le panneau aux agents : il ne change rien à la mise en page. */
+.panneau-leviers {
+	display: contents;
+}
 .panneau-tete {
 	position: sticky;
 	top: 0;
