@@ -38,7 +38,8 @@
 	top: 12px;
 	max-height: calc(100vh - 24px);
 	overflow-y: auto;
-	overscroll-behavior: contain;
+	/* Pas de `overscroll-behavior: contain` : en haut de page le panneau dépasse l'écran de la hauteur
+	   de l'en-tête, et c'est le défilement de la page, au bout du sien, qui amène son dernier groupe. */
 	background: var(--card);
 	border: 1px solid var(--line);
 	border-radius: 16px;
@@ -189,7 +190,6 @@
 		overflow: visible;
 		/* biome-ignore lint/suspicious/noDuplicateProperties: `clip` où il est compris, `visible` ailleurs */
 		overflow: clip;
-		overscroll-behavior: auto;
 	}
 }
 .groupe-resume {
