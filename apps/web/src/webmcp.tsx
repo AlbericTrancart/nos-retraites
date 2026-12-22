@@ -5,7 +5,8 @@
  *
  * La norme est un brouillon et les navigateurs divergent : le point d'entrée et la forme de l'outil
  * diffèrent entre le texte du W3C (`window.toolManager`, propriétés sous `naturalLanguageProperties`)
- * et Chrome (`document.modelContext`, propriétés à plat). L'outil se déclare dans les deux formes.
+ * et Chrome (`document.modelContext`, propriétés à plat). L'outil se déclare dans la forme de celui des
+ * deux que le navigateur offre.
  */
 import { useEffect } from "react";
 import { ANNEE_DEFAUT, ANNEES, lireAnnee } from "./annee";
@@ -20,8 +21,6 @@ import {
 import { useScenario } from "./scenario";
 import { attribution, programmeDe, SCENARIOS } from "./scenarios";
 import type { ResultatLeger } from "./worker/protocole";
-
-const TOOL_NAME = "simuler_reforme";
 
 const DESCRIPTION = `Simule une réforme des retraites en France avec nos-retraites.app et renvoie ses effets, comparés à la loi actuelle la même année : solde du système tous régimes, dépenses, ressources, âge moyen de départ, pensions. La réforme s'applique à partir de 2028, à ceux qui ne sont pas encore partis. La page affiche le scénario demandé, et le résultat donne une adresse qui le rouvre. Ce sont des ordres de grandeur issus d'une simulation, pas une prévision : les écarts avec la loi actuelle sont plus fiables que les montants. L'outil ne recommande aucune réforme et n'estime pas la pension d'une personne réelle.`;
 
@@ -163,26 +162,19 @@ function report(
 
 type Register = (tool: object, options: { signal: AbortSignal }) => unknown;
 
-/** Le point d'entrée de WebMCP dans ce navigateur, s'il y en a un. */
-function registrar(): Register | null {
-	const fromDocument = (
-		document as { modelContext?: { registerTool?: Register } }
-	).modelContext;
-	if (typeof fromDocument?.registerTool === "function")
-		return fromDocument.registerTool.bind(fromDocument);
-	const fromWindow = (window as { toolManager?: { registerTool?: Register } })
-		.toolManager;
-	if (typeof fromWindow?.registerTool === "function")
-		return fromWindow.registerTool.bind(fromWindow);
-	return null;
+declare global {
+	interface Document {
+		modelContext?: { registerTool?: Register };
+	}
+	interface Window {
+		toolManager?: { registerTool?: Register };
+	}
 }
 
 /** Déclare l'outil tant que la page est ouverte. N'affiche rien. */
 export function AgentTools() {
 	const { remplacer, setAnnee, demander } = useScenario();
 	useEffect(() => {
-		const register = registrar();
-		if (!register) return;
 		const fin = new AbortController();
 		const execute = async (input: Input = {}) => {
 			const demandes = input.reglages ?? {};
@@ -214,17 +206,35 @@ export function AgentTools() {
 				resultats[0] as ResultatLeger,
 			);
 		};
-		const properties = { description: DESCRIPTION, inputSchema, outputSchema };
+		const options = { signal: fin.signal };
+		// Les deux appels sont écrits en entier, nom compris : c'est ainsi qu'un lecteur du code servi,
+		// humain ou robot, reconnaît une déclaration WebMCP.
 		try {
-			const registered = register(
-				{
-					name: TOOL_NAME,
-					...properties,
-					naturalLanguageProperties: properties,
-					execute,
-				},
-				{ signal: fin.signal },
-			);
+			let registered: unknown;
+			if (document.modelContext?.registerTool)
+				registered = document.modelContext.registerTool(
+					{
+						name: "simuler_reforme",
+						description: DESCRIPTION,
+						inputSchema,
+						outputSchema,
+						execute,
+					},
+					options,
+				);
+			else if (window.toolManager?.registerTool)
+				registered = window.toolManager.registerTool(
+					{
+						name: "simuler_reforme",
+						naturalLanguageProperties: {
+							description: DESCRIPTION,
+							inputSchema,
+							outputSchema,
+						},
+						execute,
+					},
+					options,
+				);
 			// Un refus du navigateur (cadre tiers, nom déjà pris) ne doit rien casser dans la page.
 			if (registered instanceof Promise) registered.catch(() => {});
 		} catch {}
