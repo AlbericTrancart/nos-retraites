@@ -12,9 +12,13 @@ import {
 	programmeDe,
 	SCENARIOS,
 } from "../scenarios";
+import { pageHead } from "../site";
 import type { ProfilMoi, ResultatMoi } from "../worker/protocole";
 
-export const Route = createFileRoute("/moi")({ component: Moi });
+export const Route = createFileRoute("/moi")({
+	head: () => pageHead("/moi"),
+	component: Moi,
+});
 
 const NAISSANCE_MIN = 1964;
 const NAISSANCE_MAX = 2004;

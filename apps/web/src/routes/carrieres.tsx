@@ -16,6 +16,7 @@ import { ageEnClair, ecart, entier, euros, personnes } from "../format";
 import { persona } from "../personas";
 import { REGIMES, regimesDe } from "../regimes";
 import { useScenario } from "../scenario";
+import { pageHead } from "../site";
 import type {
 	ChampSimule,
 	DetailPortrait,
@@ -23,7 +24,10 @@ import type {
 	ResumePortrait,
 } from "../worker/protocole";
 
-export const Route = createFileRoute("/carrieres")({ component: Carrieres });
+export const Route = createFileRoute("/carrieres")({
+	head: () => pageHead("/carrieres"),
+	component: Carrieres,
+});
 
 const CHAMPS: { id: ChampSimule; label: string }[] = [
 	{ id: "prive", label: "Salariés du privé" },

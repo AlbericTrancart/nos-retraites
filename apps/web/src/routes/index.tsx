@@ -15,8 +15,12 @@ import { ANNEE_EFFET, type Reglages } from "../leviers";
 import { useOrdreProgrammes } from "../ordre";
 import { useScenario } from "../scenario";
 import { PISTES, PROGRAMMES, programmeDe } from "../scenarios";
+import { pageHead } from "../site";
 
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({
+	head: () => pageHead("/"),
+	component: Home,
+});
 
 /** L'année que l'accueil regarde : assez loin pour que les réformes aient pris effet. */
 const REPERE = 2050;

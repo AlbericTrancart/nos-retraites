@@ -12,9 +12,13 @@ import { Trajectoires } from "../components/Trajectoires";
 import { decimal, ecart, entier, euros } from "../format";
 import { LECTURE_OFFICIELLE, type Lecture } from "../lecture";
 import { useScenario } from "../scenario";
+import { pageHead } from "../site";
 import type { ResultatLeger } from "../worker/protocole";
 
-export const Route = createFileRoute("/simuler")({ component: Simuler });
+export const Route = createFileRoute("/simuler")({
+	head: () => pageHead("/simuler"),
+	component: Simuler,
+});
 
 const points = (n: number) => `${entier(n)} ${n >= 2 ? "points" : "point"}`;
 const annees = (n: number) => `${decimal(n)} ${n >= 2 ? "ans" : "an"}`;
@@ -70,6 +74,8 @@ function Simuler() {
 		useScenario();
 	// Une seule lecture du solde pour toute la page : courbes, cumul et équilibre de l'année.
 	const [lecture, setLecture] = useState<Lecture>(LECTURE_OFFICIELLE);
+	// Les titres et les légendes s'affichent sans attendre le moteur ; seuls les chiffres attendent.
+	const pret = reference && courant ? { reference, courant } : null;
 	return (
 		<main className="atelier">
 			<PanneauLeviers />
@@ -90,118 +96,146 @@ function Simuler() {
 					</Info>
 				</div>
 
-				{reference && courant ? (
-					<>
-						<section className="bloc">
-							<div className="titre-info">
-								<h2>La projection jusqu'en 2070</h2>
-								<Info label="Les hypothèses de la projection">
-									La population suit les projections de l'Insee, les salaires
-									progressent de 0,7 % par an au-dessus des prix. Tous les
-									montants sont en euros de 2026. Le trait vertical marque 2028
-									{modifies > 0 ? ", le pointillé la loi actuelle" : ""}.
-								</Info>
-							</div>
-							<Trajectoires lecture={lecture} onLecture={setLecture} />
-						</section>
+				<section className="bloc">
+					<div className="titre-info">
+						<h2>La projection jusqu'en 2070</h2>
+						<Info label="Les hypothèses de la projection">
+							La population suit les projections de l'Insee, les salaires
+							progressent de 0,7 % par an au-dessus des prix. Tous les montants
+							sont en euros de 2026. Le trait vertical marque 2028
+							{modifies > 0 ? ", le pointillé la loi actuelle" : ""}.
+						</Info>
+					</div>
+					{pret ? (
+						<Trajectoires lecture={lecture} onLecture={setLecture} />
+					) : (
+						<Attente />
+					)}
+				</section>
 
-						<section className="bloc">
-							<h2>La durée de la retraite</h2>
-							<p className="sub">Selon le niveau de pension, en moyenne</p>
-							<DureesDeRetraite />
-						</section>
+				<section className="bloc">
+					<h2>La durée de la retraite</h2>
+					<p className="sub">Selon le niveau de pension, en moyenne</p>
+					{pret ? <DureesDeRetraite /> : <Attente />}
+				</section>
 
-						<div className="detail-annee">
-							<h2>Une année en détail</h2>
-							<ChoixAnnee />
-						</div>
+				<div className="detail-annee">
+					<h2>Une année en détail</h2>
+					<ChoixAnnee />
+				</div>
 
-						<section className="bloc">
-							<h2>L'équation des retraites en {annee}</h2>
-							<p className="sub">
-								Tous régimes confondus. Les termes encadrés sont ceux que vos
-								réglages modifient.
-							</p>
-							<Equation
-								reference={reference}
-								courant={courant}
-								reglages={reglages}
-								lecture={lecture}
-							/>
-						</section>
+				<section className="bloc">
+					<h2>L'équation des retraites en {annee}</h2>
+					<p className="sub">
+						Tous régimes confondus. Les termes encadrés sont ceux que vos
+						réglages modifient.
+					</p>
+					{pret ? (
+						<Equation
+							reference={pret.reference}
+							courant={pret.courant}
+							reglages={reglages}
+							lecture={lecture}
+						/>
+					) : (
+						<Attente />
+					)}
+				</section>
 
-						<section className="bloc">
-							<h2>La répartition des salaires et des pensions</h2>
-							<p className="sub">
-								{modifies > 0 && " Le trait noir rappelle la loi actuelle."}
-							</p>
-							<Distributions
-								reference={reference}
-								courant={courant}
-								compare={modifies > 0}
-							/>
-						</section>
+				<section className="bloc">
+					<h2>La répartition des salaires et des pensions</h2>
+					<p className="sub">
+						{modifies > 0 && " Le trait noir rappelle la loi actuelle."}
+					</p>
+					{pret ? (
+						<Distributions
+							reference={pret.reference}
+							courant={pret.courant}
+							compare={modifies > 0}
+						/>
+					) : (
+						<Attente />
+					)}
+				</section>
 
-						<div className="duo">
-							<section className="bloc card pleine">
-								<h3>Gagnants et perdants parmi les retraités de {annee}</h3>
-								{ecarts && <GainsPertes ecarts={ecarts} />}
-							</section>
-							<section className="bloc card pleine">
-								<h3>Femmes et hommes</h3>
-								<TableSexe reference={reference} courant={courant} />
-							</section>
-						</div>
+				<div className="duo">
+					<section className="bloc card pleine">
+						<h3>Gagnants et perdants parmi les retraités de {annee}</h3>
+						{ecarts && <GainsPertes ecarts={ecarts} />}
+					</section>
+					<section className="bloc card pleine">
+						<h3>Femmes et hommes</h3>
+						{pret && (
+							<TableSexe reference={pret.reference} courant={pret.courant} />
+						)}
+					</section>
+				</div>
 
-						<section className="bloc">
-							<h2>En résumé pour l'année {annee}</h2>
-							<div className="faits">
-								<Fait
-									valeur={`${decimal(courant.ageMoyenDepart)} ans`}
-									ecart={ecart(
-										courant.ageMoyenDepart,
-										reference.ageMoyenDepart,
-										annees,
-										0.05,
-									)}
-									legende="âge moyen de départ"
-								/>
-								<Fait
-									valeur={`${entier(courant.partRetraitesSexagenaires * 100)} %`}
-									ecart={ecart(
-										courant.partRetraitesSexagenaires * 100,
-										reference.partRetraitesSexagenaires * 100,
-										points,
-										0.5,
-									)}
-									legende="des 60 à 69 ans sont à la retraite"
-								/>
-								<Fait
-									valeur={`${entier(courant.parts.tauxPleinParAge * 100)} %`}
-									ecart={ecart(
-										courant.parts.tauxPleinParAge * 100,
-										reference.parts.tauxPleinParAge * 100,
-										points,
-										0.5,
-									)}
-									legende="attendent l'âge du taux plein automatique, faute de durée"
-								/>
-								<Fait
-									valeur={`${entier(courant.parts.minimumContributif * 100)} %`}
-									ecart={ecart(
-										courant.parts.minimumContributif * 100,
-										reference.parts.minimumContributif * 100,
-										points,
-										0.5,
-									)}
-									legende="touchent le minimum contributif"
-								/>
-							</div>
-						</section>
-					</>
-				) : (
-					<div className="histo attente" style={{ height: 320 }} />
-				)}
+				<section className="bloc">
+					<h2>En résumé pour l'année {annee}</h2>
+					<div className="faits">
+						<Fait
+							valeur={pret && `${decimal(pret.courant.ageMoyenDepart)} ans`}
+							ecart={
+								pret &&
+								ecart(
+									pret.courant.ageMoyenDepart,
+									pret.reference.ageMoyenDepart,
+									annees,
+									0.05,
+								)
+							}
+							legende="âge moyen de départ"
+						/>
+						<Fait
+							valeur={
+								pret &&
+								`${entier(pret.courant.partRetraitesSexagenaires * 100)} %`
+							}
+							ecart={
+								pret &&
+								ecart(
+									pret.courant.partRetraitesSexagenaires * 100,
+									pret.reference.partRetraitesSexagenaires * 100,
+									points,
+									0.5,
+								)
+							}
+							legende="des 60 à 69 ans sont à la retraite"
+						/>
+						<Fait
+							valeur={
+								pret && `${entier(pret.courant.parts.tauxPleinParAge * 100)} %`
+							}
+							ecart={
+								pret &&
+								ecart(
+									pret.courant.parts.tauxPleinParAge * 100,
+									pret.reference.parts.tauxPleinParAge * 100,
+									points,
+									0.5,
+								)
+							}
+							legende="attendent l'âge du taux plein automatique, faute de durée"
+						/>
+						<Fait
+							valeur={
+								pret &&
+								`${entier(pret.courant.parts.minimumContributif * 100)} %`
+							}
+							ecart={
+								pret &&
+								ecart(
+									pret.courant.parts.minimumContributif * 100,
+									pret.reference.parts.minimumContributif * 100,
+									points,
+									0.5,
+								)
+							}
+							legende="touchent le minimum contributif"
+						/>
+					</div>
+				</section>
 
 				<aside className="note">
 					<Icon name="attention" />
@@ -221,11 +255,21 @@ function Simuler() {
 	);
 }
 
-function Fait(props: { valeur: string; ecart: string; legende: string }) {
+/** La place d'un graphique tant que le moteur calcule. */
+function Attente() {
+	return <div className="histo attente" style={{ height: 240 }} />;
+}
+
+/** Un chiffre et sa légende ; `valeur` nulle tant que le moteur calcule. */
+function Fait(props: {
+	valeur: string | null;
+	ecart: string | null;
+	legende: string;
+}) {
 	return (
 		<div className="fait">
 			<strong className="num">
-				{props.valeur}
+				{props.valeur ?? "…"}
 				{props.ecart && <em>{props.ecart}</em>}
 			</strong>
 			<span>{props.legende}</span>

@@ -10,9 +10,13 @@ import {
 } from "../modele/parametres";
 import { COMPARAISONS, LIMITES } from "../modele/validation";
 import politiques from "../politiques.json";
+import { pageHead } from "../site";
 import sources from "../sources.json";
 
-export const Route = createFileRoute("/modele")({ component: Modele });
+export const Route = createFileRoute("/modele")({
+	head: () => pageHead("/modele"),
+	component: Modele,
+});
 
 const ETAPES: { icone: IconName; titre: string; texte: string }[] = [
 	{

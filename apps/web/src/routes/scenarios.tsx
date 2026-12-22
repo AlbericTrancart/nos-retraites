@@ -14,8 +14,12 @@ import {
 	SANS_SCENARIO,
 	type ScenarioType,
 } from "../scenarios";
+import { pageHead } from "../site";
 
-export const Route = createFileRoute("/scenarios")({ component: Scenarios });
+export const Route = createFileRoute("/scenarios")({
+	head: () => pageHead("/scenarios"),
+	component: Scenarios,
+});
 
 /** L'année mise en avant sur chaque carte, la même que sur l'accueil. */
 const REPERE = 2050;

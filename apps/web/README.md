@@ -30,6 +30,7 @@ Le scénario vit dans l'adresse de la page : la partager, c'est partager le rég
 | `src/components` | Les graphiques et les blocs partagés. Pas de bibliothèque de graphiques : du SVG et du CSS. |
 | `src/styles` | Le CSS, un fichier par composant ou par page, importés dans l'ordre par `src/styles.css`. |
 | `src/leviers.ts` | Tous les leviers, définis une seule fois. |
+| `src/site.ts` | Le titre, la description et l'adresse de référence de chaque page. L'en-tête des pages, `sitemap.xml` et `llms.txt` (écrits à la construction par `vite.config.ts`) en découlent : une nouvelle page s'y déclare. |
 | `src/scenarios.ts` | Les programmes de 2027 et les autres pistes du débat, comme des réglages. |
 | `src/modele`, `src/carrieres` | Ce que les pages Modèle et Carrières lisent dans les données du moteur. |
 | `src/*.json` | Chiffres écrits par les scripts (accueil, validation). Ne pas les modifier à la main. |

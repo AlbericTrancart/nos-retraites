@@ -19,8 +19,12 @@ import { PanneauLeviers } from "../components/PanneauLeviers";
 import { Courbe } from "../components/Trajectoires";
 import { decimal, entier, euros } from "../format";
 import { useScenario } from "../scenario";
+import { pageHead } from "../site";
 
-export const Route = createFileRoute("/ressources")({ component: Ressources });
+export const Route = createFileRoute("/ressources")({
+	head: () => pageHead("/ressources"),
+	component: Ressources,
+});
 
 interface Donnees {
 	projection: { reference: Projection; courant: Projection };

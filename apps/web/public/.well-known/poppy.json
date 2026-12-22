@@ -1,0 +1,9 @@
+{
+	"protocol_version": "1.0",
+	"organization": {
+		"name": "nos-retraites.app",
+		"domain": "nos-retraites.app",
+		"logo_uri": "https://nos-retraites.app/apple-touch-icon.png"
+	},
+	"web": {}
+}

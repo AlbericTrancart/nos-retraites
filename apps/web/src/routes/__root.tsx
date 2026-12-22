@@ -13,6 +13,7 @@ import "@fontsource-variable/fraunces";
 import { Icon, type IconName } from "../components/Icons";
 import { lireReglages, type Reglages } from "../leviers";
 import { ScenarioProvider, useScenario } from "../scenario";
+import { SITE_META } from "../site";
 import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
@@ -28,13 +29,8 @@ export const Route = createRootRoute({
 		meta: [
 			{ charSet: "utf-8" },
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
-			{ title: "Simulateur de réformes de retraite" },
-			{
-				name: "description",
-				content:
-					"Un simulateur citoyen et open source du système de retraite français.",
-			},
 			{ name: "theme-color", content: "#FAF7F2" },
+			...SITE_META,
 		],
 		links: [
 			{ rel: "stylesheet", href: appCss },

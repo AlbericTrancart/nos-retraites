@@ -7,9 +7,13 @@ import { DECISIONS } from "../decisions";
 import { decimal, entier, euros } from "../format";
 import { GROUPES, LEVIER, versScenario } from "../leviers";
 import { useScenario } from "../scenario";
+import { pageHead } from "../site";
 import type { ResultatLeger } from "../worker/protocole";
 
-export const Route = createFileRoute("/decisions")({ component: Decisions });
+export const Route = createFileRoute("/decisions")({
+	head: () => pageHead("/decisions"),
+	component: Decisions,
+});
 
 interface Colonne {
 	titre: string;
